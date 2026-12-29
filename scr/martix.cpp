@@ -2,14 +2,12 @@
 #include <sstream>
 #include <string>
 using namespace std;
-
 struct MatrixNode {
     int row, col;
     long long value;
     MatrixNode* rowLink;
     MatrixNode* colLink;
 };
-
 class Matrix {
 private:
     struct AvailableList {
@@ -22,12 +20,10 @@ private:
             }
         }
     };
-
     static AvailableList av;
     MatrixNode* headnode; // 記錄矩陣大小
     MatrixNode* header;
     MatrixNode* last;
-
     static MatrixNode* GetNode(int r, int c, long long v) {
         MatrixNode* p;
         if (av.first == nullptr)
@@ -39,7 +35,6 @@ private:
         *p = {r, c, v, nullptr, nullptr};
         return p;
     }
-
     Matrix(int rows, int cols) {
         headnode = GetNode(rows, cols, 0);
         try {
@@ -53,7 +48,6 @@ private:
         header->rowLink = header->colLink = header;
         last = header;
     }
-
     void Append(int r, int c, long long v) {
         if (v == 0) return;
         MatrixNode* p = GetNode(r, c, v);
@@ -61,7 +55,6 @@ private:
         p->rowLink = header;
         last = p;
     }
-
     // 先依 column 分組，再把各組依序接成環狀串列。
     void BuildColumns() {
         if (header->rowLink == header) return;
@@ -87,7 +80,6 @@ private:
         p->colLink = header;
         delete[] col;
     }
-
     void Swap(Matrix& b) {
         MatrixNode* temp = headnode;
         headnode = b.headnode;
@@ -99,18 +91,15 @@ private:
         last = b.last;
         b.last = temp;
     }
-
     // 先比較 row，row 相同才比較 col。
     static bool Before(const MatrixNode* p, const MatrixNode* q) {
         return p->row < q->row ||
                (p->row == q->row && p->col < q->col);
     }
-
     Matrix Add(const Matrix& b, bool subtract) const {
         if (headnode->row != b.headnode->row ||
             headnode->col != b.headnode->col)
             throw "Different matrix dimensions";
-
         Matrix c(headnode->row, headnode->col);
         const MatrixNode* p = header->rowLink;
         const MatrixNode* q = b.header->rowLink;
@@ -141,16 +130,13 @@ private:
         c.BuildColumns();
         return c;
     }
-
 public:
     Matrix() : Matrix(0, 0) {}
-
     Matrix(const Matrix& a) : Matrix(a.headnode->row, a.headnode->col) {
         for (const MatrixNode* p = a.header->rowLink; p != a.header; p = p->rowLink)
             Append(p->row, p->col, p->value);
         BuildColumns();
     }
-
     const Matrix& operator=(const Matrix& a) {
         if (this != &a) {
             Matrix temp(a);
@@ -158,13 +144,11 @@ public:
         }
         return *this;
     }
-
     // 整條 row list 接回 av，不可再沿 colLink 回收同一個節點。
     ~Matrix() {
         last->rowLink = av.first;
         av.first = headnode;
     }
-
     friend istream& operator>>(istream& in, Matrix& m) {
         int rows, cols;
         string line, extra;
@@ -174,7 +158,6 @@ public:
             in.setstate(ios::failbit);
             return in;
         }
-
         Matrix temp(rows, cols);
         int r, c, oldRow = -1, oldCol = -1;
         long long v;
@@ -195,18 +178,14 @@ public:
         in.setstate(ios::failbit);
         return in;
     }
-
     friend ostream& operator<<(ostream& out, const Matrix& m) {
         out << m.headnode->row << ' ' << m.headnode->col << '\n';
         for (const MatrixNode* p = m.header->rowLink; p != m.header; p = p->rowLink)
             out << p->row << ' ' << p->col << ' ' << p->value << '\n';
         return out;
     }
-
     Matrix operator+(const Matrix& b) const { return Add(b, false); }
-
     Matrix operator-(const Matrix& b) const { return Add(b, true); }
-
     Matrix operator*(const Matrix& b) const {
         if (headnode->col != b.headnode->row)
             throw "Incompatible matrix dimensions";
@@ -216,13 +195,11 @@ public:
             const MatrixNode* rowEnd = row;
             while (rowEnd != header && rowEnd->row == row->row)
                 rowEnd = rowEnd->rowLink;
-
             const MatrixNode* col = b.header->colLink;
             while (col != b.header) {
                 const MatrixNode* colEnd = col;
                 while (colEnd != b.header && colEnd->col == col->col)
                     colEnd = colEnd->colLink;
-
                 const MatrixNode* p = row;
                 const MatrixNode* q = col;
                 long long sum = 0;
@@ -246,7 +223,6 @@ public:
         c.BuildColumns();
         return c;
     }
-
     Matrix Transpose() const {
         Matrix c(headnode->col, headnode->row);
         for (const MatrixNode* p = header->colLink; p != header; p = p->colLink)
@@ -255,9 +231,7 @@ public:
         return c;
     }
 };
-
 Matrix::AvailableList Matrix::av;
-
 int main() {
     Matrix a, b;
     if (!(cin >> a >> b)) {
@@ -269,19 +243,15 @@ int main() {
     assigned = b;
     cout << "A:\n" << a << "B:\n" << b;
     cout << "Copy of A:\n" << copy << "Assigned B:\n" << assigned;
-
     cout << "A + B:\n";
     try { cout << a + b; }
     catch (const char* msg) { cout << msg << '\n'; }
-
     cout << "A - B:\n";
     try { cout << a - b; }
     catch (const char* msg) { cout << msg << '\n'; }
-
     cout << "A * B:\n";
     try { cout << a * b; }
     catch (const char* msg) { cout << msg << '\n'; }
-
     cout << "Transpose of A:\n" << a.Transpose();
     return 0;
 }
