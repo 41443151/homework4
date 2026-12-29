@@ -323,8 +323,6 @@ int main() {
 | (h) | `operator*` | 矩陣相乘 |
 | (i) | `Transpose()` | 轉置矩陣 |
 
-題目中的指定運算子最後有 const，但指定時需要修改物件，所以程式沒有保留最後的 const。
-
 **輸入與建立串列**
 
 輸入的三元組本來就依照 row、col 排序，因此先用 Append 接到 row list 尾端，再用 BuildColumns 將節點依 col 分組並接成 column list。暫存陣列只放指標，建立完成後就釋放。
